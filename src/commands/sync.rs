@@ -204,16 +204,12 @@ pub async fn sync(cache: &Cache) -> Result<()> {
                     WaxError::BottleNotAvailable(format!("{} (no bottle info)", name))
                 })?;
 
-            let bottle_file = bottle_info
-                .files
-                .get(&lock_pkg.bottle)
-                .or_else(|| bottle_info.files.get("all"))
-                .ok_or_else(|| {
-                    WaxError::BottleNotAvailable(format!(
-                        "{} for platform {}",
-                        name, lock_pkg.bottle
-                    ))
-                })?;
+            let bottle_file = bottle_info.file_for_platform(&lock_pkg.bottle).ok_or_else(|| {
+                WaxError::BottleNotAvailable(format!(
+                    "{} for platform {}",
+                    name, lock_pkg.bottle
+                ))
+            })?;
 
             entries.push(SyncEntry {
                 name: name.clone(),
